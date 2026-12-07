@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Bulk Checker</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#272b35; --txt:#e8eaf0; --mut:#8b92a5; --acc:#25f4ee; --acc2:#fe2c55; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  .wrap { max-width:1200px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { margin:0 0 4px; font-size:26px; }
+  h1 span { color:var(--acc); }
+  p.sub { margin:0 0 20px; color:var(--mut); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  textarea { width:100%; min-height:180px; background:#0f1115; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:12px; font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; resize:vertical; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+  button { background:var(--acc2); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-weight:600; cursor:pointer; }
+  button.sec { background:#262b36; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  label { color:var(--mut); font-size:13px; }
+  select { background:#0f1115; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:6px; }
+  .bar { height:8px; background:#0f1115; border-radius:99px; overflow:hidden; margin-top:12px; }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--acc),var(--acc2)); transition:width .2s; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .stat { background:#0f1115; border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .stat b { display:block; font-size:22px; }
+  .stat small { color:var(--mut); }
+  .tw { overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th { position:sticky; top:0; background:#1e222b; cursor:pointer; user-select:none; }
+  th:hover { color:var(--acc); }
+  td.l, th.l { text-align:left; }
+  td.link { max-width:260px; overflow:hidden; text-overflow:ellipsis; }
+  a { color:var(--acc); text-decoration:none; }
+  .err { color:#ff7b8f; }
+  .ok { color:#5ee6a0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TikTok <span>Bulk Checker</span></h1>
+  <p class="sub">Check multiple TikTok videos instantly. Tempel link (1 per baris), lalu klik Check Videos.</p>
+
+  <div class="card">
+    <textarea id="input" placeholder="https://www.tiktok.com/@user/video/1234567890&#10;https://vt.tiktok.com/ZSxxxxxx/&#10;..."></textarea>
+    <div class="row">
+      <button id="go">Check Videos</button>
+      <button class="sec" id="stop" disabled>Stop</button>
+      <button class="sec" id="clear">Bersihkan</button>
+      <label>Kecepatan paralel
+        <select id="conc">
+          <option value="3">3 (aman)</option>
+          <option value="5" selected>5</option>
+          <option value="10">10 (cepat, risiko diblokir)</option>
+        </select>
+      </label>
+      <span id="count" style="color:var(--mut)"></span>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="status" style="margin-top:8px;color:var(--mut)"></div>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><small>Total Views</small><b id="tV">0</b></div>
+      <div class="stat"><small>Total Likes</small><b id="tL">0</b></div>
+      <div class="stat"><small>Total Komentar</small><b id="tC">0</b></div>
+      <div class="stat"><small>Total Share</small><b id="tS">0</b></div>
+      <div class="stat"><small>Berhasil / Gagal</small><b><span class="ok" id="tOk">0</span> / <span class="err" id="tErr">0</span></b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin:0 0 12px">
+      <button class="sec" id="csv" disabled>Export Excel</button>
+      <button class="sec" id="retry" disabled>Ulangi yang gagal</button>
+      <span style="color:var(--mut)">Klik judul kolom untuk mengurutkan.</span>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const cols = [
+  ['Tanggal Posting', 'created', 'l'], ['Username', 'author', 'l'], ['Link Video', 'url', 'l'],
+  ['Views', 'views'], ['Comments', 'comments'], ['Likes', 'likes'],
+  ['Shares', 'shares'], ['Status', 'status', 'l'],
+];
+let rows = [], running = false, stopFlag = false, sortKey = 'idx', sortDir = 1;
+const fmt = (n) => (n || 0).toLocaleString('id-ID');
+
+$('head').innerHTML = cols.map(([t, k, c]) => `<th class="${c || ''}" data-k="${k}">${t}</th>`).join('');
+$('head').onclick = (e) => {
+  const k = e.target.dataset.k; if (!k) return;
+  sortDir = sortKey === k ? -sortDir : -1; sortKey = k; render();
+};
+
+function parseLinks() {
+  const seen = new Set();
+  return $('input').value.split(/\s+/).map((s) => s.trim())
+    .filter((s) => /^https?:\/\/([\w-]+\.)?tiktok\.com\//i.test(s))
+    .filter((s) => !seen.has(s) && seen.add(s));
+}
+$('input').oninput = () => $('count').textContent = parseLinks().length + ' link valid';
+
+function render() {
+  const sorted = [...rows].sort((a, b) => {
+    const x = a[sortKey] ?? '', y = b[sortKey] ?? '';
+    return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * sortDir;
+  });
+  $('body').innerHTML = sorted.map((r) => `<tr>
+    <td class="l">${r.created ? r.created.slice(0, 10) : '-'}</td>
+    <td class="l">${r.author ? '@' + r.author : '-'}</td>
+    <td class="l link"><a href="${r.url}" target="_blank" rel="noopener">${r.url}</a></td>
+    <td>${r.status === 'ok' ? fmt(r.views) : '-'}</td>
+    <td>${r.status === 'ok' ? fmt(r.comments) : '-'}</td>
+    <td>${r.status === 'ok' ? fmt(r.likes) : '-'}</td>
+    <td>${r.status === 'ok' ? fmt(r.shares) : '-'}</td>
+    <td class="l ${r.status === 'ok' ? 'ok' : r.status === 'error' ? 'err' : ''}">${r.status === 'ok' ? 'OK' : r.status === 'error' ? r.error : '...'}</td>
+  </tr>`).join('');
+  const ok = rows.filter((r) => r.status === 'ok');
+  const sum = (k) => ok.reduce((a, r) => a + r[k], 0);
+  $('tV').textContent = fmt(sum('views')); $('tL').textContent = fmt(sum('likes'));
+  $('tC').textContent = fmt(sum('comments')); $('tS').textContent = fmt(sum('shares'));
+  $('tOk').textContent = ok.length; $('tErr').textContent = rows.filter((r) => r.status === 'error').length;
+  $('csv').disabled = !ok.length;
+  $('retry').disabled = running || !rows.some((r) => r.status === 'error');
+}
+
+async function checkOne(r) {
+  try {
+    const res = await fetch('/api/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: r.url }) });
+    const d = await res.json();
+    if (d.ok) Object.assign(r, d, { status: 'ok' });
+    else Object.assign(r, { status: 'error', error: d.error || 'Gagal' });
+  } catch { Object.assign(r, { status: 'error', error: 'Server tidak terhubung' }); }
+}
+
+async function runQueue(list) {
+  running = true; stopFlag = false;
+  $('go').disabled = true; $('stop').disabled = false;
+  const total = list.length; let done = 0, next = 0;
+  const conc = +$('conc').value;
+  const t0 = Date.now();
+  let lastRender = 0;
+  async function worker() {
+    while (!stopFlag && next < total) {
+      const r = list[next++];
+      await checkOne(r);
+      done++;
+      $('bar').style.width = (done / total * 100) + '%';
+      const eta = Math.round(((Date.now() - t0) / done) * (total - done) / 1000);
+      $('status').textContent = `Diproses ${done}/${total}` + (done < total ? ` · sisa ± ${eta} detik` : ' · selesai');
+      if (Date.now() - lastRender > 400) { render(); lastRender = Date.now(); }
+    }
+  }
+  await Promise.all(Array.from({ length: conc }, worker));
+  running = false; $('go').disabled = false; $('stop').disabled = true;
+  if (stopFlag) $('status').textContent += ' · dihentikan';
+  render();
+}
+
+$('go').onclick = () => {
+  const links = parseLinks();
+  if (!links.length) return alert('Tidak ada link TikTok valid.');
+  rows = links.map((url, i) => ({ idx: i + 1, url, status: 'pending' }));
+  $('bar').style.width = '0'; render(); runQueue(rows);
+};
+$('stop').onclick = () => { stopFlag = true; };
+$('retry').onclick = () => {
+  const failed = rows.filter((r) => r.status === 'error');
+  failed.forEach((r) => (r.status = 'pending')); render(); runQueue(failed);
+};
+$('clear').onclick = () => { if (running) return; $('input').value = ''; rows = []; $('count').textContent = ''; $('bar').style.width = '0'; $('status').textContent = ''; render(); };
+$('csv').onclick = () => {
+  const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const h = ['Tanggal Posting', 'Username', 'Link Video', 'Views', 'Comments', 'Likes', 'Shares'];
+  const body = rows.filter((r) => r.status === 'ok').map((r) =>
+    '<tr>' + [r.created ? r.created.slice(0, 10) : '', r.author, r.url, r.views, r.comments, r.likes, r.shares]
+      .map((v) => `<td>${esc(v)}</td>`).join('') + '</tr>').join('');
+  const html = `<html><head><meta charset="utf-8"></head><body><table border="1"><tr>${h.map((x) => `<th>${x}</th>`).join('')}</tr>${body}</table></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'application/vnd.ms-excel' }));
+  a.download = 'tiktok-views.xls'; a.click();
+};
+render();
+</script>
+</body>
+</html>
