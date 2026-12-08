@@ -1,9 +1,11 @@
+
 <!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TikTok Bulk Checker</title>
+
 <style>
 :root {
   --bg:#0f1115;
@@ -15,16 +17,56 @@
   --acc2:#fe2c55;
 }
 * { box-sizing:border-box; }
+
 body {
   margin:0;
   background:var(--bg);
   color:var(--txt);
   font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
 }
-.wrap { max-width:1200px; margin:auto; padding:24px 16px 60px; }
-h1 { margin:0 0 4px; font-size:26px; }
+
+.wrap {
+  max-width:1200px;
+  margin:auto;
+  padding:24px 16px 60px;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-bottom:5px;
+}
+
+h1 { margin:0; font-size:26px; }
 h1 span { color:var(--acc); }
+
 p.sub { margin:0 0 20px; color:var(--mut); }
+
+.lang-switch {
+  display:flex;
+  gap:5px;
+  padding:4px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:9px;
+}
+
+.lang-switch button {
+  padding:7px 11px;
+  background:transparent;
+  color:var(--mut);
+  border-radius:6px;
+  font-size:12px;
+}
+
+.lang-switch button.active {
+  background:#303641;
+  color:var(--acc);
+}
+
 .card {
   background:var(--card);
   border:1px solid var(--line);
@@ -32,6 +74,7 @@ p.sub { margin:0 0 20px; color:var(--mut); }
   padding:16px;
   margin-bottom:16px;
 }
+
 textarea {
   width:100%;
   min-height:180px;
@@ -43,6 +86,7 @@ textarea {
   font:13px/1.5 monospace;
   resize:vertical;
 }
+
 .row {
   display:flex;
   flex-wrap:wrap;
@@ -50,6 +94,7 @@ textarea {
   align-items:center;
   margin-top:12px;
 }
+
 button {
   background:var(--acc2);
   color:white;
@@ -59,9 +104,16 @@ button {
   font-weight:600;
   cursor:pointer;
 }
+
 button.sec { background:#262b36; }
-button:disabled { opacity:.5; cursor:not-allowed; }
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
 label { color:var(--mut); font-size:13px; }
+
 select {
   background:#0f1115;
   color:var(--txt);
@@ -69,6 +121,7 @@ select {
   border-radius:6px;
   padding:6px;
 }
+
 .bar {
   height:8px;
   background:#0f1115;
@@ -76,6 +129,7 @@ select {
   overflow:hidden;
   margin-top:12px;
 }
+
 .bar i {
   display:block;
   height:100%;
@@ -83,32 +137,48 @@ select {
   background:linear-gradient(90deg,var(--acc),var(--acc2));
   transition:width .2s;
 }
+
 .stats {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
   gap:10px;
 }
+
 .stat {
   background:#0f1115;
   border:1px solid var(--line);
   border-radius:10px;
   padding:12px;
 }
-.stat b { display:block; font-size:22px; overflow-wrap:anywhere; }
+
+.stat b {
+  display:block;
+  font-size:22px;
+  overflow-wrap:anywhere;
+}
+
 .stat small { color:var(--mut); }
+
 .tw {
   overflow:auto;
   max-height:70vh;
   border:1px solid var(--line);
   border-radius:10px;
 }
-table { width:100%; border-collapse:collapse; font-size:13px; }
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+
 th,td {
   padding:9px 10px;
   border-bottom:1px solid var(--line);
   text-align:right;
   white-space:nowrap;
 }
+
 th {
   position:sticky;
   top:0;
@@ -116,75 +186,128 @@ th {
   cursor:pointer;
   user-select:none;
 }
+
 th:hover { color:var(--acc); }
 td.l,th.l { text-align:left; }
-td.link { max-width:260px; overflow:hidden; text-overflow:ellipsis; }
+
+td.link {
+  max-width:260px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
 a { color:var(--acc); text-decoration:none; }
 .err { color:#ff7b8f; }
 .ok { color:#5ee6a0; }
-.note { color:var(--mut); font-size:12px; margin-top:8px; }
+
+.note {
+  color:var(--mut);
+  font-size:12px;
+  margin-top:8px;
+}
+
+@media(max-width:600px) {
+  .wrap { padding:16px 10px 40px; }
+  h1 { font-size:22px; }
+  .lang-switch button { padding:7px 8px; }
+  .stat b { font-size:19px; }
+}
 </style>
 </head>
-<body>
 
+<body>
 <div class="wrap">
-  <h1>TikTok <span>Bulk Checker</span></h1>
-  <p class="sub">
-    Cek banyak video TikTok sekaligus. Tempel link satu per baris.
-  </p>
+
+  <div class="topbar">
+    <h1>TikTok <span>Bulk Checker</span></h1>
+
+    <div class="lang-switch">
+      <button data-lang="id">🇮🇩 ID</button>
+      <button data-lang="en">🇬🇧 EN</button>
+      <button data-lang="zh">🇨🇳 中文</button>
+    </div>
+  </div>
+
+  <p class="sub" id="subtitle"></p>
 
   <div class="card">
-    <textarea id="input" placeholder="https://www.tiktok.com/@user/video/1234567890
-https://vt.tiktok.com/ZSxxxxxx/"></textarea>
+
+    <textarea id="input"></textarea>
 
     <div class="row">
-      <button id="go">Check Videos</button>
-      <button class="sec" id="stop" disabled>Stop</button>
-      <button class="sec" id="clear">Bersihkan</button>
+      <button id="go"></button>
+      <button class="sec" id="stop" disabled></button>
+      <button class="sec" id="clear"></button>
 
       <label>
-        Kecepatan:
+        <span id="speedLabel"></span>
         <select id="conc">
-          <option value="1">1 (paling ringan)</option>
-          <option value="3" selected>3 (disarankan)</option>
-          <option value="5">5 (lebih cepat)</option>
+          <option value="1">1</option>
+          <option value="3" selected>3</option>
+          <option value="5">5</option>
         </select>
       </label>
 
-      <span id="count" style="color:var(--mut)">0 link</span>
+      <span id="count" style="color:var(--mut)"></span>
     </div>
 
     <div class="bar"><i id="bar"></i></div>
     <div id="status" style="margin-top:8px;color:var(--mut)"></div>
-    <div class="note">Maksimal 100 link per pemeriksaan. Keberhasilan bergantung pada akses publik TikTok.</div>
+    <div class="note" id="limitNote"></div>
+
   </div>
 
   <div class="card">
     <div class="stats">
-      <div class="stat"><small>Total Views</small><b id="tV">0</b></div>
-      <div class="stat"><small>Total Likes</small><b id="tL">0</b></div>
-      <div class="stat"><small>Total Komentar</small><b id="tC">0</b></div>
-      <div class="stat"><small>Total Share</small><b id="tS">0</b></div>
+
       <div class="stat">
-        <small>Berhasil / Gagal</small>
-        <b><span class="ok" id="tOk">0</span> / <span class="err" id="tErr">0</span></b>
+        <small id="labelViews"></small>
+        <b id="tV">0</b>
       </div>
+
+      <div class="stat">
+        <small id="labelLikes"></small>
+        <b id="tL">0</b>
+      </div>
+
+      <div class="stat">
+        <small id="labelComments"></small>
+        <b id="tC">0</b>
+      </div>
+
+      <div class="stat">
+        <small id="labelShares"></small>
+        <b id="tS">0</b>
+      </div>
+
+      <div class="stat">
+        <small id="labelResult"></small>
+        <b>
+          <span class="ok" id="tOk">0</span> /
+          <span class="err" id="tErr">0</span>
+        </b>
+      </div>
+
     </div>
   </div>
 
   <div class="card">
+
     <div class="row" style="margin:0 0 12px">
-      <button class="sec" id="csv" disabled>Export Excel / CSV</button>
-      <button class="sec" id="retry" disabled>Ulangi yang gagal</button>
-      <span style="color:var(--mut)">Klik judul kolom untuk mengurutkan.</span>
+      <button class="sec" id="csv" disabled></button>
+      <button class="sec" id="retry" disabled></button>
+      <span style="color:var(--mut)" id="sortNote"></span>
     </div>
 
     <div class="tw">
       <table>
-        <thead><tr id="head"></tr></thead>
+        <thead>
+          <tr id="head"></tr>
+        </thead>
         <tbody id="body"></tbody>
       </table>
     </div>
+
   </div>
 </div>
 
@@ -194,16 +317,130 @@ const $ = id => document.getElementById(id);
 const API_URL = "/.netlify/functions/check";
 const MAX_VIDEOS = 100;
 
-const cols = [
-  ["Tanggal Posting","created","l"],
-  ["Username","author","l"],
-  ["Link Video","url","l"],
-  ["Views","views"],
-  ["Comments","comments"],
-  ["Likes","likes"],
-  ["Shares","shares"],
-  ["Status","status","l"]
-];
+const translations = {
+
+id: {
+  subtitle:"Periksa banyak video TikTok sekaligus. Tempel link satu per baris.",
+  placeholder:"Tempel link TikTok di sini, satu link per baris...",
+  go:"Periksa Video",
+  stop:"Berhenti",
+  clear:"Bersihkan",
+  speed:"Kecepatan paralel:",
+  count:n=>`${n} link valid`,
+  limit:"Maksimal 100 link per pemeriksaan. Proses dilakukan secara bertahap.",
+  views:"Total Tayangan",
+  likes:"Total Suka",
+  comments:"Total Komentar",
+  shares:"Total Dibagikan",
+  result:"Berhasil / Gagal",
+  export:"Ekspor Excel / CSV",
+  retry:"Ulangi yang Gagal",
+  sort:"Klik judul kolom untuk mengurutkan.",
+  date:"Tanggal Posting",
+  username:"Username",
+  url:"Link Video",
+  status:"Status",
+  success:"Berhasil",
+  failed:"Gagal",
+  pending:"Menunggu",
+  noLink:"Tidak ada link TikTok yang valid.",
+  tooMany:"Maksimal 100 link per pemeriksaan.",
+  starting:"Memulai pemeriksaan...",
+  processing:(d,t)=>`Diproses ${d}/${t}`,
+  remaining:s=>` · sisa sekitar ${s} detik`,
+  finished:" · selesai",
+  stopped:(d,t)=>`Dihentikan. ${d}/${t} selesai.`,
+  server:"Server tidak terhubung.",
+  invalid:"Link TikTok tidak valid.",
+  incomplete:"Statistik video tidak lengkap.",
+  failedRequest:"Gagal mengambil data video.",
+  http:"Server mengembalikan kesalahan.",
+  exportFile:"tiktok-views.csv"
+},
+
+en: {
+  subtitle:"Check multiple TikTok videos at once. Paste one link per line.",
+  placeholder:"Paste TikTok links here, one link per line...",
+  go:"Check Videos",
+  stop:"Stop",
+  clear:"Clear",
+  speed:"Parallel speed:",
+  count:n=>`${n} valid links`,
+  limit:"Maximum 100 links per check. Processing is performed in batches.",
+  views:"Total Views",
+  likes:"Total Likes",
+  comments:"Total Comments",
+  shares:"Total Shares",
+  result:"Success / Failed",
+  export:"Export Excel / CSV",
+  retry:"Retry Failed",
+  sort:"Click a column heading to sort.",
+  date:"Post Date",
+  username:"Username",
+  url:"Video Link",
+  status:"Status",
+  success:"Success",
+  failed:"Failed",
+  pending:"Pending",
+  noLink:"No valid TikTok links found.",
+  tooMany:"Maximum 100 links per check.",
+  starting:"Starting check...",
+  processing:(d,t)=>`Processing ${d}/${t}`,
+  remaining:s=>` · approximately ${s} seconds remaining`,
+  finished:" · completed",
+  stopped:(d,t)=>`Stopped. ${d}/${t} completed.`,
+  server:"Server connection failed.",
+  invalid:"Invalid TikTok link.",
+  incomplete:"Incomplete video statistics.",
+  failedRequest:"Failed to retrieve video data.",
+  http:"Server returned an error.",
+  exportFile:"tiktok-views.csv"
+},
+
+zh: {
+  subtitle:"批量检查 TikTok 视频。每行粘贴一个视频链接。",
+  placeholder:"在这里粘贴 TikTok 链接，每行一个...",
+  go:"开始检查",
+  stop:"停止",
+  clear:"清空",
+  speed:"并行速度：",
+  count:n=>`${n} 个有效链接`,
+  limit:"每次最多检查 100 个链接。系统将分批处理。",
+  views:"总播放量",
+  likes:"总点赞数",
+  comments:"总评论数",
+  shares:"总分享数",
+  result:"成功 / 失败",
+  export:"导出 Excel / CSV",
+  retry:"重新检查失败项",
+  sort:"点击表头可以排序。",
+  date:"发布时间",
+  username:"用户名",
+  url:"视频链接",
+  status:"状态",
+  success:"成功",
+  failed:"失败",
+  pending:"等待中",
+  noLink:"没有找到有效的 TikTok 链接。",
+  tooMany:"每次最多检查 100 个链接。",
+  starting:"正在开始检查...",
+  processing:(d,t)=>`正在处理 ${d}/${t}`,
+  remaining:s=>` · 预计还需 ${s} 秒`,
+  finished:" · 已完成",
+  stopped:(d,t)=>`已停止。已完成 ${d}/${t}。`,
+  server:"服务器连接失败。",
+  invalid:"TikTok 链接无效。",
+  incomplete:"视频统计数据不完整。",
+  failedRequest:"无法获取视频数据。",
+  http:"服务器返回错误。",
+  exportFile:"tiktok-views.csv"
+}
+
+};
+
+let currentLang = localStorage.getItem("tiktok_checker_language") || "id";
+
+if (!translations[currentLang]) currentLang = "id";
 
 let rows = [];
 let running = false;
@@ -211,7 +448,10 @@ let stopFlag = false;
 let sortKey = "idx";
 let sortDir = 1;
 
-const fmt = n => Number(n || 0).toLocaleString("id-ID");
+const fmt = n => Number(n || 0).toLocaleString(
+  currentLang === "zh" ? "zh-CN" :
+  currentLang === "en" ? "en-US" : "id-ID"
+);
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -223,31 +463,140 @@ function escapeHTML(value) {
   })[char]);
 }
 
+function t() {
+  return translations[currentLang];
+}
+
+function translateError(error) {
+  const message = String(error || "").toLowerCase();
+
+  if (message.includes("link tiktok") || message.includes("invalid")) {
+    return t().invalid;
+  }
+
+  if (message.includes("statistik") || message.includes("incomplete")) {
+    return t().incomplete;
+  }
+
+  if (message.includes("server") || message.includes("connection")) {
+    return t().server;
+  }
+
+  if (message.includes("timeout") || message.includes("habis")) {
+    return currentLang === "id" ? "Waktu pemeriksaan habis." :
+      currentLang === "en" ? "Request timed out." :
+      "请求超时。";
+  }
+
+  return error || t().failedRequest;
+}
+
+function applyLanguage() {
+  const x = t();
+
+  document.documentElement.lang = currentLang;
+
+  $("subtitle").textContent = x.subtitle;
+  $("input").placeholder = x.placeholder;
+
+  $("go").textContent = x.go;
+  $("stop").textContent = x.stop;
+  $("clear").textContent = x.clear;
+
+  $("speedLabel").textContent = x.speed;
+  $("limitNote").textContent = x.limit;
+
+  $("labelViews").textContent = x.views;
+  $("labelLikes").textContent = x.likes;
+  $("labelComments").textContent = x.comments;
+  $("labelShares").textContent = x.shares;
+  $("labelResult").textContent = x.result;
+
+  $("csv").textContent = x.export;
+  $("retry").textContent = x.retry;
+  $("sortNote").textContent = x.sort;
+
+  document.querySelectorAll("[data-lang]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.lang === currentLang
+    );
+  });
+
+  $("count").textContent = x.count(parseLinks().length);
+
+  render();
+}
+
+document.querySelectorAll("[data-lang]").forEach(button => {
+  button.addEventListener("click", () => {
+    currentLang = button.dataset.lang;
+
+    localStorage.setItem(
+      "tiktok_checker_language",
+      currentLang
+    );
+
+    applyLanguage();
+  });
+});
+
 function validTikTokURL(value) {
   try {
-    const u = new URL(value);
-    return u.protocol === "https:" &&
+    const url = new URL(value);
+
+    return url.protocol === "https:" &&
       [
         "tiktok.com",
         "www.tiktok.com",
         "m.tiktok.com",
         "vm.tiktok.com",
         "vt.tiktok.com"
-      ].includes(u.hostname.toLowerCase());
+      ].includes(url.hostname.toLowerCase());
+
   } catch {
     return false;
   }
 }
 
-$("head").innerHTML = cols.map(([title,key,cls]) =>
-  `<th class="${cls || ""}" data-k="${key}">${title}</th>`
-).join("");
+const columns = [
+  ["date","created","l"],
+  ["username","author","l"],
+  ["url","url","l"],
+  ["views","views"],
+  ["comments","comments"],
+  ["likes","likes"],
+  ["shares","shares"],
+  ["status","status","l"]
+];
 
-$("head").onclick = e => {
-  const key = e.target.dataset.k;
+function renderHead() {
+  const x = t();
+
+  const labels = {
+    date:x.date,
+    username:x.username,
+    url:x.url,
+    views:x.views,
+    comments:x.comments,
+    likes:x.likes,
+    shares:x.shares,
+    status:x.status
+  };
+
+  $("head").innerHTML = columns.map(([key,field,cls]) =>
+    `<th class="${cls || ""}" data-k="${field}">${escapeHTML(labels[key])}</th>`
+  ).join("");
+}
+
+$("head").onclick = event => {
+  const key = event.target.dataset.k;
+
   if (!key) return;
+
   sortDir = sortKey === key ? -sortDir : -1;
   sortKey = key;
+
   render();
 };
 
@@ -256,63 +605,66 @@ function parseLinks() {
 
   return $("input").value
     .split(/\s+/)
-    .map(x => x.trim())
-    .filter(x => x && validTikTokURL(x))
-    .filter(x => {
-      if (seen.has(x)) return false;
-      seen.add(x);
+    .map(value => value.trim())
+    .filter(value => value && validTikTokURL(value))
+    .filter(value => {
+      if (seen.has(value)) return false;
+      seen.add(value);
       return true;
     });
 }
 
 $("input").oninput = () => {
-  const links = parseLinks();
-  $("count").textContent = `${links.length} link valid`;
+  $("count").textContent = t().count(parseLinks().length);
 };
 
 function render() {
+  const x = t();
+
+  renderHead();
+
   const sorted = [...rows].sort((a,b) => {
-    const x = a[sortKey] ?? "";
-    const y = b[sortKey] ?? "";
+    const first = a[sortKey] ?? "";
+    const second = b[sortKey] ?? "";
 
     return (
-      typeof x === "number"
-        ? x-y
-        : String(x).localeCompare(String(y))
+      typeof first === "number"
+        ? first - second
+        : String(first).localeCompare(String(second))
     ) * sortDir;
   });
 
-  $("body").innerHTML = sorted.map(r => {
-    const url = escapeHTML(r.url);
-    const status = r.status === "ok"
-      ? "OK"
-      : r.status === "error"
-        ? escapeHTML(r.error || "Gagal")
-        : "Menunggu";
+  $("body").innerHTML = sorted.map(row => {
+    const statusText =
+      row.status === "ok" ? x.success :
+      row.status === "error" ? x.failed :
+      x.pending;
 
     return `
       <tr>
-        <td class="l">${escapeHTML(r.created ? r.created.slice(0,10) : "-")}</td>
-        <td class="l">${escapeHTML(r.author ? "@"+r.author : "-")}</td>
+        <td class="l">${escapeHTML(row.created ? row.created.slice(0,10) : "-")}</td>
+        <td class="l">${escapeHTML(row.author ? "@"+row.author : "-")}</td>
         <td class="l link">
-          <a href="${url}" target="_blank" rel="noopener">${url}</a>
+          <a href="${escapeHTML(row.url)}" target="_blank" rel="noopener">
+            ${escapeHTML(row.url)}
+          </a>
         </td>
-        <td>${r.status === "ok" ? fmt(r.views) : "-"}</td>
-        <td>${r.status === "ok" ? fmt(r.comments) : "-"}</td>
-        <td>${r.status === "ok" ? fmt(r.likes) : "-"}</td>
-        <td>${r.status === "ok" ? fmt(r.shares) : "-"}</td>
-        <td class="l ${r.status === "ok" ? "ok" : r.status === "error" ? "err" : ""}">
-          ${status}
+        <td>${row.status === "ok" ? fmt(row.views) : "-"}</td>
+        <td>${row.status === "ok" ? fmt(row.comments) : "-"}</td>
+        <td>${row.status === "ok" ? fmt(row.likes) : "-"}</td>
+        <td>${row.status === "ok" ? fmt(row.shares) : "-"}</td>
+        <td class="l ${row.status === "ok" ? "ok" : row.status === "error" ? "err" : ""}">
+          ${row.status === "error" ? escapeHTML(translateError(row.error)) : statusText}
         </td>
       </tr>
     `;
   }).join("");
 
-  const successful = rows.filter(r => r.status === "ok");
-  const failed = rows.filter(r => r.status === "error");
+  const successful = rows.filter(row => row.status === "ok");
+  const failed = rows.filter(row => row.status === "error");
 
   const sum = key => successful.reduce(
-    (total,r) => total + Number(r[key] || 0), 0
+    (total,row) => total + Number(row[key] || 0),0
   );
 
   $("tV").textContent = fmt(sum("views"));
@@ -331,7 +683,7 @@ async function checkOne(row) {
   try {
     const response = await fetch(API_URL, {
       method:"POST",
-      headers: {
+      headers:{
         "Content-Type":"application/json"
       },
       body:JSON.stringify({
@@ -344,11 +696,11 @@ async function checkOne(row) {
     try {
       data = await response.json();
     } catch {
-      throw new Error("Respons server tidak valid.");
+      throw new Error(t().http);
     }
 
     if (!response.ok || !data.ok) {
-      throw new Error(data.error || `HTTP ${response.status}`);
+      throw new Error(data.error || t().failedRequest);
     }
 
     const fields = [
@@ -360,11 +712,11 @@ async function checkOne(row) {
 
     for (const field of fields) {
       if (!Number.isFinite(Number(data[field]))) {
-        throw new Error("Statistik video tidak lengkap.");
+        throw new Error(t().incomplete);
       }
     }
 
-    Object.assign(row, {
+    Object.assign(row,{
       url:data.url || row.url,
       author:data.author || "",
       created:data.created || "",
@@ -377,9 +729,9 @@ async function checkOne(row) {
     });
 
   } catch(error) {
-    Object.assign(row, {
+    Object.assign(row,{
       status:"error",
-      error:error.message || "Gagal mengambil data."
+      error:error.message || t().failedRequest
     });
   }
 }
@@ -404,21 +756,20 @@ async function runQueue(list) {
   async function worker() {
     while (!stopFlag && next < total) {
       const row = list[next++];
-      await checkOne(row);
 
+      await checkOne(row);
       done++;
 
-      $("bar").style.width =
-        `${done / total * 100}%`;
+      $("bar").style.width = `${done/total*100}%`;
 
       const elapsed = Date.now() - start;
       const eta = done
-        ? Math.ceil((elapsed / done) * (total - done) / 1000)
+        ? Math.ceil((elapsed/done)*(total-done)/1000)
         : 0;
 
       $("status").textContent =
-        `Diproses ${done}/${total}` +
-        (done < total ? ` · sisa ± ${eta} detik` : " · selesai");
+        t().processing(done,total) +
+        (done < total ? t().remaining(eta) : t().finished);
 
       if (Date.now() - lastRender > 300) {
         render();
@@ -436,15 +787,15 @@ async function runQueue(list) {
         () => worker()
       )
     );
+
   } finally {
     running = false;
+
     $("go").disabled = false;
     $("stop").disabled = true;
 
     if (stopFlag) {
-      const remaining = total - done;
-      $("status").textContent =
-        `Dihentikan. ${done}/${total} selesai, ${remaining} belum diproses.`;
+      $("status").textContent = t().stopped(done,total);
     }
 
     render();
@@ -457,11 +808,11 @@ $("go").onclick = () => {
   const links = parseLinks();
 
   if (!links.length) {
-    return alert("Tidak ada link TikTok valid.");
+    return alert(t().noLink);
   }
 
   if (links.length > MAX_VIDEOS) {
-    return alert(`Maksimal ${MAX_VIDEOS} link per batch.`);
+    return alert(t().tooMany);
   }
 
   rows = links.map((url,index) => ({
@@ -471,26 +822,25 @@ $("go").onclick = () => {
   }));
 
   $("bar").style.width = "0%";
-  $("status").textContent = "Memulai pemeriksaan...";
-  render();
+  $("status").textContent = t().starting;
 
+  render();
   runQueue(rows);
 };
 
 $("stop").onclick = () => {
   stopFlag = true;
   $("stop").disabled = true;
-  $("status").textContent = "Menghentikan setelah proses berjalan selesai...";
 };
 
 $("retry").onclick = () => {
   if (running) return;
 
-  const failed = rows.filter(r => r.status === "error");
+  const failed = rows.filter(row => row.status === "error");
 
-  failed.forEach(r => {
-    r.status = "pending";
-    r.error = "";
+  failed.forEach(row => {
+    row.status = "pending";
+    row.error = "";
   });
 
   render();
@@ -503,7 +853,7 @@ $("clear").onclick = () => {
   $("input").value = "";
   rows = [];
 
-  $("count").textContent = "0 link valid";
+  $("count").textContent = t().count(0);
   $("bar").style.width = "0%";
   $("status").textContent = "";
 
@@ -511,19 +861,19 @@ $("clear").onclick = () => {
 };
 
 $("csv").onclick = () => {
-  const successful = rows.filter(r => r.status === "ok");
+  const successful = rows.filter(row => row.status === "ok");
 
   if (!successful.length) return;
 
   const headers = [
-    "Tanggal Posting",
-    "Username",
-    "Link Video",
-    "Views",
-    "Comments",
-    "Likes",
-    "Shares",
-    "Status"
+    t().date,
+    t().username,
+    t().url,
+    t().views,
+    t().comments,
+    t().likes,
+    t().shares,
+    t().status
   ];
 
   const quote = value =>
@@ -531,21 +881,21 @@ $("csv").onclick = () => {
 
   const lines = [
     headers.map(quote).join(","),
-    ...successful.map(r => [
-      r.created,
-      r.author,
-      r.url,
-      r.views,
-      r.comments,
-      r.likes,
-      r.shares,
-      r.status
+    ...successful.map(row => [
+      row.created,
+      row.author,
+      row.url,
+      row.views,
+      row.comments,
+      row.likes,
+      row.shares,
+      t().success
     ].map(quote).join(","))
   ];
 
   const csv = "\uFEFF" + lines.join("\r\n");
 
-  const blob = new Blob([csv], {
+  const blob = new Blob([csv],{
     type:"text/csv;charset=utf-8;"
   });
 
@@ -553,13 +903,13 @@ $("csv").onclick = () => {
   const link = document.createElement("a");
 
   link.href = objectURL;
-  link.download = "tiktok-views.csv";
+  link.download = t().exportFile;
   link.click();
 
-  URL.revokeObjectURL(objectURL);
+  setTimeout(() => URL.revokeObjectURL(objectURL),1000);
 };
 
-render();
+applyLanguage();
 </script>
 </body>
 </html>
