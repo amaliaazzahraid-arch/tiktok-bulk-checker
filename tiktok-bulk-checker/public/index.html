@@ -1,914 +1,203 @@
-
 <!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TikTok Bulk Checker</title>
-
+<title>Social Media Bulk Checker</title>
 <style>
-:root {
-  --bg:#0f1115;
-  --card:#181b22;
-  --line:#272b35;
-  --txt:#e8eaf0;
-  --mut:#8b92a5;
-  --acc:#25f4ee;
-  --acc2:#fe2c55;
-}
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--txt);
-  font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-}
-
-.wrap {
-  max-width:1200px;
-  margin:auto;
-  padding:24px 16px 60px;
-}
-
-.topbar {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:15px;
-  margin-bottom:5px;
-}
-
-h1 { margin:0; font-size:26px; }
-h1 span { color:var(--acc); }
-
-p.sub { margin:0 0 20px; color:var(--mut); }
-
-.lang-switch {
-  display:flex;
-  gap:5px;
-  padding:4px;
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:9px;
-}
-
-.lang-switch button {
-  padding:7px 11px;
-  background:transparent;
-  color:var(--mut);
-  border-radius:6px;
-  font-size:12px;
-}
-
-.lang-switch button.active {
-  background:#303641;
-  color:var(--acc);
-}
-
-.card {
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:16px;
-  margin-bottom:16px;
-}
-
-textarea {
-  width:100%;
-  min-height:180px;
-  background:#0f1115;
-  color:var(--txt);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:12px;
-  font:13px/1.5 monospace;
-  resize:vertical;
-}
-
-.row {
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  align-items:center;
-  margin-top:12px;
-}
-
-button {
-  background:var(--acc2);
-  color:white;
-  border:0;
-  border-radius:8px;
-  padding:10px 18px;
-  font-weight:600;
-  cursor:pointer;
-}
-
-button.sec { background:#262b36; }
-
-button:disabled {
-  opacity:.5;
-  cursor:not-allowed;
-}
-
-label { color:var(--mut); font-size:13px; }
-
-select {
-  background:#0f1115;
-  color:var(--txt);
-  border:1px solid var(--line);
-  border-radius:6px;
-  padding:6px;
-}
-
-.bar {
-  height:8px;
-  background:#0f1115;
-  border-radius:99px;
-  overflow:hidden;
-  margin-top:12px;
-}
-
-.bar i {
-  display:block;
-  height:100%;
-  width:0;
-  background:linear-gradient(90deg,var(--acc),var(--acc2));
-  transition:width .2s;
-}
-
-.stats {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:10px;
-}
-
-.stat {
-  background:#0f1115;
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:12px;
-}
-
-.stat b {
-  display:block;
-  font-size:22px;
-  overflow-wrap:anywhere;
-}
-
-.stat small { color:var(--mut); }
-
-.tw {
-  overflow:auto;
-  max-height:70vh;
-  border:1px solid var(--line);
-  border-radius:10px;
-}
-
-table {
-  width:100%;
-  border-collapse:collapse;
-  font-size:13px;
-}
-
-th,td {
-  padding:9px 10px;
-  border-bottom:1px solid var(--line);
-  text-align:right;
-  white-space:nowrap;
-}
-
-th {
-  position:sticky;
-  top:0;
-  background:#1e222b;
-  cursor:pointer;
-  user-select:none;
-}
-
-th:hover { color:var(--acc); }
-td.l,th.l { text-align:left; }
-
-td.link {
-  max-width:260px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-
-a { color:var(--acc); text-decoration:none; }
-.err { color:#ff7b8f; }
-.ok { color:#5ee6a0; }
-
-.note {
-  color:var(--mut);
-  font-size:12px;
-  margin-top:8px;
-}
-
-@media(max-width:600px) {
-  .wrap { padding:16px 10px 40px; }
-  h1 { font-size:22px; }
-  .lang-switch button { padding:7px 8px; }
-  .stat b { font-size:19px; }
-}
+:root{--bg:#0f1115;--card:#181b22;--line:#272b35;--txt:#e8eaf0;--mut:#8b92a5;--acc:#25f4ee;--acc2:#fe2c55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1200px;margin:auto;padding:24px 16px 60px}.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:5px}
+h1{margin:0;font-size:26px}h1 span{color:var(--acc)}p.sub{margin:0 0 20px;color:var(--mut)}
+.lang-switch{display:flex;gap:5px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+.lang-switch button{padding:7px 11px;background:transparent;color:var(--mut);border-radius:6px;font-size:12px}
+.lang-switch button.active{background:#303641;color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+textarea{width:100%;min-height:180px;background:#0f1115;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 monospace;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{background:var(--acc2);color:white;border:0;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer}
+button.sec{background:#262b36}button:disabled{opacity:.5;cursor:not-allowed}
+label{color:var(--mut);font-size:13px}
+select{background:#0f1115;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.bar{height:8px;background:#0f1115;border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#0f1115;border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:22px;overflow-wrap:anywhere}.stat small{color:var(--mut)}
+.tw{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:#1e222b;cursor:pointer;user-select:none}th:hover{color:var(--acc)}
+td.l,th.l{text-align:left}td.link{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+a{color:var(--acc);text-decoration:none}.err{color:#ff7b8f}.ok{color:#5ee6a0}.warn{color:#ffd166}
+.note{color:var(--mut);font-size:12px;margin-top:8px}
+@media(max-width:600px){.wrap{padding:16px 10px 40px}h1{font-size:22px}.lang-switch button{padding:7px 8px}.stat b{font-size:19px}}
 </style>
 </head>
-
 <body>
 <div class="wrap">
-
   <div class="topbar">
-    <h1>TikTok <span>Bulk Checker</span></h1>
-
+    <h1>Social Media <span>Bulk Checker</span></h1>
     <div class="lang-switch">
-      <button data-lang="id">🇮🇩 ID</button>
-      <button data-lang="en">🇬🇧 EN</button>
-      <button data-lang="zh">🇨🇳 中文</button>
+      <button data-lang="id">🇮🇩 ID</button><button data-lang="en">🇬🇧 EN</button><button data-lang="zh">🇨🇳 中文</button>
     </div>
   </div>
-
   <p class="sub" id="subtitle"></p>
-
   <div class="card">
-
     <textarea id="input"></textarea>
-
     <div class="row">
-      <button id="go"></button>
-      <button class="sec" id="stop" disabled></button>
-      <button class="sec" id="clear"></button>
-
-      <label>
-        <span id="speedLabel"></span>
-        <select id="conc">
-          <option value="1">1</option>
-          <option value="3" selected>3</option>
-          <option value="5">5</option>
+      <label><span id="platformLabel"></span>
+        <select id="platform">
+          <option value="TikTok">TikTok</option>
+          <option value="Shopee Video">Shopee Video</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Facebook">Facebook</option>
+          <option value="Threads">Threads</option>
         </select>
       </label>
-
+      <button id="go"></button><button class="sec" id="stop" disabled></button><button class="sec" id="clear"></button>
+      <label><span id="speedLabel"></span>
+        <select id="conc"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select>
+      </label>
       <span id="count" style="color:var(--mut)"></span>
     </div>
-
     <div class="bar"><i id="bar"></i></div>
     <div id="status" style="margin-top:8px;color:var(--mut)"></div>
     <div class="note" id="limitNote"></div>
-
   </div>
-
   <div class="card">
     <div class="stats">
-
-      <div class="stat">
-        <small id="labelViews"></small>
-        <b id="tV">0</b>
-      </div>
-
-      <div class="stat">
-        <small id="labelLikes"></small>
-        <b id="tL">0</b>
-      </div>
-
-      <div class="stat">
-        <small id="labelComments"></small>
-        <b id="tC">0</b>
-      </div>
-
-      <div class="stat">
-        <small id="labelShares"></small>
-        <b id="tS">0</b>
-      </div>
-
-      <div class="stat">
-        <small id="labelResult"></small>
-        <b>
-          <span class="ok" id="tOk">0</span> /
-          <span class="err" id="tErr">0</span>
-        </b>
-      </div>
-
+      <div class="stat"><small id="labelViews"></small><b id="tV">0</b></div>
+      <div class="stat"><small id="labelLikes"></small><b id="tL">0</b></div>
+      <div class="stat"><small id="labelComments"></small><b id="tC">0</b></div>
+      <div class="stat"><small id="labelShares"></small><b id="tS">0</b></div>
+      <div class="stat"><small id="labelResult"></small><b><span class="ok" id="tOk">0</span> / <span class="err" id="tErr">0</span></b></div>
     </div>
   </div>
-
   <div class="card">
-
     <div class="row" style="margin:0 0 12px">
-      <button class="sec" id="csv" disabled></button>
-      <button class="sec" id="retry" disabled></button>
+      <button class="sec" id="csv" disabled></button><button class="sec" id="retry" disabled></button>
       <span style="color:var(--mut)" id="sortNote"></span>
     </div>
-
-    <div class="tw">
-      <table>
-        <thead>
-          <tr id="head"></tr>
-        </thead>
-        <tbody id="body"></tbody>
-      </table>
-    </div>
-
+    <div class="tw"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   </div>
 </div>
-
 <script>
-const $ = id => document.getElementById(id);
-
-const API_URL = "/.netlify/functions/check";
-const MAX_VIDEOS = 100;
-
-const translations = {
-
-id: {
-  subtitle:"Periksa banyak video TikTok sekaligus. Tempel link satu per baris.",
-  placeholder:"Tempel link TikTok di sini, satu link per baris...",
-  go:"Periksa Video",
-  stop:"Berhenti",
-  clear:"Bersihkan",
-  speed:"Kecepatan paralel:",
-  count:n=>`${n} link valid`,
-  limit:"Maksimal 100 link per pemeriksaan. Proses dilakukan secara bertahap.",
-  views:"Total Tayangan",
-  likes:"Total Suka",
-  comments:"Total Komentar",
-  shares:"Total Dibagikan",
-  result:"Berhasil / Gagal",
-  export:"Ekspor Excel / CSV",
-  retry:"Ulangi yang Gagal",
-  sort:"Klik judul kolom untuk mengurutkan.",
-  date:"Tanggal Posting",
-  username:"Username",
-  url:"Link Video",
-  status:"Status",
-  success:"Berhasil",
-  failed:"Gagal",
-  pending:"Menunggu",
-  noLink:"Tidak ada link TikTok yang valid.",
-  tooMany:"Maksimal 100 link per pemeriksaan.",
-  starting:"Memulai pemeriksaan...",
-  processing:(d,t)=>`Diproses ${d}/${t}`,
-  remaining:s=>` · sisa sekitar ${s} detik`,
-  finished:" · selesai",
-  stopped:(d,t)=>`Dihentikan. ${d}/${t} selesai.`,
-  server:"Server tidak terhubung.",
-  invalid:"Link TikTok tidak valid.",
-  incomplete:"Statistik video tidak lengkap.",
-  failedRequest:"Gagal mengambil data video.",
-  http:"Server mengembalikan kesalahan.",
-  exportFile:"tiktok-views.csv"
-},
-
-en: {
-  subtitle:"Check multiple TikTok videos at once. Paste one link per line.",
-  placeholder:"Paste TikTok links here, one link per line...",
-  go:"Check Videos",
-  stop:"Stop",
-  clear:"Clear",
-  speed:"Parallel speed:",
-  count:n=>`${n} valid links`,
-  limit:"Maximum 100 links per check. Processing is performed in batches.",
-  views:"Total Views",
-  likes:"Total Likes",
-  comments:"Total Comments",
-  shares:"Total Shares",
-  result:"Success / Failed",
-  export:"Export Excel / CSV",
-  retry:"Retry Failed",
-  sort:"Click a column heading to sort.",
-  date:"Post Date",
-  username:"Username",
-  url:"Video Link",
-  status:"Status",
-  success:"Success",
-  failed:"Failed",
-  pending:"Pending",
-  noLink:"No valid TikTok links found.",
-  tooMany:"Maximum 100 links per check.",
-  starting:"Starting check...",
-  processing:(d,t)=>`Processing ${d}/${t}`,
-  remaining:s=>` · approximately ${s} seconds remaining`,
-  finished:" · completed",
-  stopped:(d,t)=>`Stopped. ${d}/${t} completed.`,
-  server:"Server connection failed.",
-  invalid:"Invalid TikTok link.",
-  incomplete:"Incomplete video statistics.",
-  failedRequest:"Failed to retrieve video data.",
-  http:"Server returned an error.",
-  exportFile:"tiktok-views.csv"
-},
-
-zh: {
-  subtitle:"批量检查 TikTok 视频。每行粘贴一个视频链接。",
-  placeholder:"在这里粘贴 TikTok 链接，每行一个...",
-  go:"开始检查",
-  stop:"停止",
-  clear:"清空",
-  speed:"并行速度：",
-  count:n=>`${n} 个有效链接`,
-  limit:"每次最多检查 100 个链接。系统将分批处理。",
-  views:"总播放量",
-  likes:"总点赞数",
-  comments:"总评论数",
-  shares:"总分享数",
-  result:"成功 / 失败",
-  export:"导出 Excel / CSV",
-  retry:"重新检查失败项",
-  sort:"点击表头可以排序。",
-  date:"发布时间",
-  username:"用户名",
-  url:"视频链接",
-  status:"状态",
-  success:"成功",
-  failed:"失败",
-  pending:"等待中",
-  noLink:"没有找到有效的 TikTok 链接。",
-  tooMany:"每次最多检查 100 个链接。",
-  starting:"正在开始检查...",
-  processing:(d,t)=>`正在处理 ${d}/${t}`,
-  remaining:s=>` · 预计还需 ${s} 秒`,
-  finished:" · 已完成",
-  stopped:(d,t)=>`已停止。已完成 ${d}/${t}。`,
-  server:"服务器连接失败。",
-  invalid:"TikTok 链接无效。",
-  incomplete:"视频统计数据不完整。",
-  failedRequest:"无法获取视频数据。",
-  http:"服务器返回错误。",
-  exportFile:"tiktok-views.csv"
-}
-
+const $=id=>document.getElementById(id),API_URL="/.netlify/functions/check",MAX_VIDEOS=100;
+const HOSTS={
+"TikTok":["tiktok.com","www.tiktok.com","m.tiktok.com","vm.tiktok.com","vt.tiktok.com"],
+"Shopee Video":["shopee.co.id","www.shopee.co.id","sv.shopee.co.id","id.shp.ee"],
+"Instagram":["instagram.com","www.instagram.com"],
+"Facebook":["facebook.com","www.facebook.com","m.facebook.com","fb.watch"],
+"Threads":["threads.net","www.threads.net","threads.com","www.threads.com"]
 };
-
-let currentLang = localStorage.getItem("tiktok_checker_language") || "id";
-
-if (!translations[currentLang]) currentLang = "id";
-
-let rows = [];
-let running = false;
-let stopFlag = false;
-let sortKey = "idx";
-let sortDir = 1;
-
-const fmt = n => Number(n || 0).toLocaleString(
-  currentLang === "zh" ? "zh-CN" :
-  currentLang === "en" ? "en-US" : "id-ID"
-);
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
-
-function t() {
-  return translations[currentLang];
-}
-
-function translateError(error) {
-  const message = String(error || "").toLowerCase();
-
-  if (message.includes("link tiktok") || message.includes("invalid")) {
-    return t().invalid;
-  }
-
-  if (message.includes("statistik") || message.includes("incomplete")) {
-    return t().incomplete;
-  }
-
-  if (message.includes("server") || message.includes("connection")) {
-    return t().server;
-  }
-
-  if (message.includes("timeout") || message.includes("habis")) {
-    return currentLang === "id" ? "Waktu pemeriksaan habis." :
-      currentLang === "en" ? "Request timed out." :
-      "请求超时。";
-  }
-
-  return error || t().failedRequest;
-}
-
-function applyLanguage() {
-  const x = t();
-
-  document.documentElement.lang = currentLang;
-
-  $("subtitle").textContent = x.subtitle;
-  $("input").placeholder = x.placeholder;
-
-  $("go").textContent = x.go;
-  $("stop").textContent = x.stop;
-  $("clear").textContent = x.clear;
-
-  $("speedLabel").textContent = x.speed;
-  $("limitNote").textContent = x.limit;
-
-  $("labelViews").textContent = x.views;
-  $("labelLikes").textContent = x.likes;
-  $("labelComments").textContent = x.comments;
-  $("labelShares").textContent = x.shares;
-  $("labelResult").textContent = x.result;
-
-  $("csv").textContent = x.export;
-  $("retry").textContent = x.retry;
-  $("sortNote").textContent = x.sort;
-
-  document.querySelectorAll("[data-lang]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.lang === currentLang
-    );
-  });
-
-  $("count").textContent = x.count(parseLinks().length);
-
-  render();
-}
-
-document.querySelectorAll("[data-lang]").forEach(button => {
-  button.addEventListener("click", () => {
-    currentLang = button.dataset.lang;
-
-    localStorage.setItem(
-      "tiktok_checker_language",
-      currentLang
-    );
-
-    applyLanguage();
-  });
-});
-
-function validTikTokURL(value) {
-  try {
-    const url = new URL(value);
-
-    return url.protocol === "https:" &&
-      [
-        "tiktok.com",
-        "www.tiktok.com",
-        "m.tiktok.com",
-        "vm.tiktok.com",
-        "vt.tiktok.com"
-      ].includes(url.hostname.toLowerCase());
-
-  } catch {
-    return false;
-  }
-}
-
-const columns = [
-  ["date","created","l"],
-  ["username","author","l"],
-  ["url","url","l"],
-  ["views","views"],
-  ["comments","comments"],
-  ["likes","likes"],
-  ["shares","shares"],
-  ["status","status","l"]
-];
-
-function renderHead() {
-  const x = t();
-
-  const labels = {
-    date:x.date,
-    username:x.username,
-    url:x.url,
-    views:x.views,
-    comments:x.comments,
-    likes:x.likes,
-    shares:x.shares,
-    status:x.status
-  };
-
-  $("head").innerHTML = columns.map(([key,field,cls]) =>
-    `<th class="${cls || ""}" data-k="${field}">${escapeHTML(labels[key])}</th>`
-  ).join("");
-}
-
-$("head").onclick = event => {
-  const key = event.target.dataset.k;
-
-  if (!key) return;
-
-  sortDir = sortKey === key ? -sortDir : -1;
-  sortKey = key;
-
-  render();
+const translations={
+id:{subtitle:"Periksa banyak video dari satu platform sekaligus. Tempel link satu per baris.",placeholder:"Tempel link video di sini, satu link per baris...",platform:"Pilih platform:",go:"Periksa Video",stop:"Berhenti",clear:"Bersihkan",speed:"Kecepatan paralel:",count:n=>`${n} link valid`,limit:"Maksimal 100 link per pemeriksaan. Pilih satu platform untuk setiap proses.",views:"Total Tayangan",likes:"Total Suka",comments:"Total Komentar",shares:"Total Dibagikan",result:"Berhasil / Gagal",export:"Ekspor Excel / CSV",retry:"Ulangi yang Gagal",sort:"Klik judul kolom untuk mengurutkan.",date:"Tanggal Posting",username:"Username",url:"Link Video",status:"Status",success:"Berhasil",failed:"Gagal",pending:"Menunggu",noLink:"Tidak ada link valid untuk platform yang dipilih.",tooMany:"Maksimal 100 link per pemeriksaan.",starting:"Memulai pemeriksaan...",processing:(d,t)=>`Diproses ${d}/${t}`,remaining:s=>` · sisa sekitar ${s} detik`,finished:" · selesai",stopped:(d,t)=>`Dihentikan. ${d}/${t} selesai.`,invalid:"Link tidak valid atau platform tidak cocok.",unavailable:"Views belum tersedia melalui akses publik.",failedRequest:"Gagal mengambil data video.",http:"Server mengembalikan kesalahan.",exportFile:"social-media-views.csv"},
+en:{subtitle:"Check multiple videos from one platform at a time. Paste one link per line.",placeholder:"Paste video links here, one link per line...",platform:"Select platform:",go:"Check Videos",stop:"Stop",clear:"Clear",speed:"Parallel speed:",count:n=>`${n} valid links`,limit:"Maximum 100 links per check. Select one platform for each run.",views:"Total Views",likes:"Total Likes",comments:"Total Comments",shares:"Total Shares",result:"Success / Failed",export:"Export Excel / CSV",retry:"Retry Failed",sort:"Click a column heading to sort.",date:"Post Date",username:"Username",url:"Video Link",status:"Status",success:"Success",failed:"Failed",pending:"Pending",noLink:"No valid links for the selected platform.",tooMany:"Maximum 100 links per check.",starting:"Starting check...",processing:(d,t)=>`Processing ${d}/${t}`,remaining:s=>` · approximately ${s} seconds remaining`,finished:" · completed",stopped:(d,t)=>`Stopped. ${d}/${t} completed.`,invalid:"Invalid link or platform mismatch.",unavailable:"Views are unavailable through public access.",failedRequest:"Failed to retrieve video data.",http:"Server returned an error.",exportFile:"social-media-views.csv"},
+zh:{subtitle:"每次检查一个平台的多个视频链接。每行粘贴一个链接。",placeholder:"在这里粘贴视频链接，每行一个...",platform:"选择平台：",go:"开始检查",stop:"停止",clear:"清空",speed:"并行速度：",count:n=>`${n} 个有效链接`,limit:"每次最多检查 100 个链接。每次请选择一个平台。",views:"总播放量",likes:"总点赞数",comments:"总评论数",shares:"总分享数",result:"成功 / 失败",export:"导出 Excel / CSV",retry:"重新检查失败项",sort:"点击表头可以排序。",date:"发布时间",username:"用户名",url:"视频链接",status:"状态",success:"成功",failed:"失败",pending:"等待中",noLink:"所选平台没有有效链接。",tooMany:"每次最多检查 100 个链接。",starting:"正在开始检查...",processing:(d,t)=>`正在处理 ${d}/${t}`,remaining:s=>` · 预计还需 ${s} 秒`,finished:" · 已完成",stopped:(d,t)=>`已停止。已完成 ${d}/${t}。`,invalid:"链接无效或与所选平台不匹配。",unavailable:"无法通过公开访问获取播放量。",failedRequest:"无法获取视频数据。",http:"服务器返回错误。",exportFile:"social-media-views.csv"}
 };
-
-function parseLinks() {
-  const seen = new Set();
-
-  return $("input").value
-    .split(/\s+/)
-    .map(value => value.trim())
-    .filter(value => value && validTikTokURL(value))
-    .filter(value => {
-      if (seen.has(value)) return false;
-      seen.add(value);
-      return true;
-    });
+let currentLang=localStorage.getItem("tiktok_checker_language")||"id";
+if(!translations[currentLang])currentLang="id";
+let rows=[],running=false,stopFlag=false,sortKey="idx",sortDir=1;
+const t=()=>translations[currentLang];
+const fmt=n=>Number(n||0).toLocaleString(currentLang==="zh"?"zh-CN":currentLang==="en"?"en-US":"id-ID");
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function detectPlatform(value){
+  try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password)return null;
+    for(const [p,hosts] of Object.entries(HOSTS))if(hosts.includes(u.hostname.toLowerCase()))return p;
+    return null;
+  }catch{return null;}
 }
-
-$("input").oninput = () => {
-  $("count").textContent = t().count(parseLinks().length);
-};
-
-function render() {
-  const x = t();
-
-  renderHead();
-
-  const sorted = [...rows].sort((a,b) => {
-    const first = a[sortKey] ?? "";
-    const second = b[sortKey] ?? "";
-
-    return (
-      typeof first === "number"
-        ? first - second
-        : String(first).localeCompare(String(second))
-    ) * sortDir;
-  });
-
-  $("body").innerHTML = sorted.map(row => {
-    const statusText =
-      row.status === "ok" ? x.success :
-      row.status === "error" ? x.failed :
-      x.pending;
-
-    return `
-      <tr>
-        <td class="l">${escapeHTML(row.created ? row.created.slice(0,10) : "-")}</td>
-        <td class="l">${escapeHTML(row.author ? "@"+row.author : "-")}</td>
-        <td class="l link">
-          <a href="${escapeHTML(row.url)}" target="_blank" rel="noopener">
-            ${escapeHTML(row.url)}
-          </a>
-        </td>
-        <td>${row.status === "ok" ? fmt(row.views) : "-"}</td>
-        <td>${row.status === "ok" ? fmt(row.comments) : "-"}</td>
-        <td>${row.status === "ok" ? fmt(row.likes) : "-"}</td>
-        <td>${row.status === "ok" ? fmt(row.shares) : "-"}</td>
-        <td class="l ${row.status === "ok" ? "ok" : row.status === "error" ? "err" : ""}">
-          ${row.status === "error" ? escapeHTML(translateError(row.error)) : statusText}
-        </td>
-      </tr>
-    `;
+function parseLinks(){
+  const selected=$("platform").value,seen=new Set();
+  return $("input").value.split(/\s+/).map(v=>v.trim()).filter(v=>v&&detectPlatform(v)===selected).filter(v=>{if(seen.has(v))return false;seen.add(v);return true;});
+}
+function translateError(error){
+  const m=String(error||"").toLowerCase();
+  if(m.includes("invalid")||m.includes("tidak valid"))return t().invalid;
+  if(m.includes("unavailable")||m.includes("belum tersedia"))return t().unavailable;
+  if(m.includes("timeout")||m.includes("habis"))return currentLang==="id"?"Waktu pemeriksaan habis.":currentLang==="en"?"Request timed out.":"请求超时。";
+  return error||t().failedRequest;
+}
+function applyLanguage(){
+  const x=t();document.documentElement.lang=currentLang;
+  $("subtitle").textContent=x.subtitle;$("input").placeholder=x.placeholder;$("platformLabel").textContent=x.platform;
+  $("go").textContent=x.go;$("stop").textContent=x.stop;$("clear").textContent=x.clear;$("speedLabel").textContent=x.speed;$("limitNote").textContent=x.limit;
+  $("labelViews").textContent=x.views;$("labelLikes").textContent=x.likes;$("labelComments").textContent=x.comments;$("labelShares").textContent=x.shares;$("labelResult").textContent=x.result;
+  $("csv").textContent=x.export;$("retry").textContent=x.retry;$("sortNote").textContent=x.sort;
+  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("active",b.dataset.lang===currentLang));
+  $("count").textContent=x.count(parseLinks().length);render();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{currentLang=b.dataset.lang;localStorage.setItem("tiktok_checker_language",currentLang);applyLanguage();}));
+const columns=[["date","created","l"],["username","author","l"],["url","url","l"],["views","views"],["comments","comments"],["likes","likes"],["shares","shares"],["status","status","l"]];
+function renderHead(){
+  const x=t(),labels={date:x.date,username:x.username,url:x.url,views:x.views,comments:x.comments,likes:x.likes,shares:x.shares,status:x.status};
+  $("head").innerHTML=columns.map(([k,f,c])=>`<th class="${c||""}" data-k="${f}">${escapeHTML(labels[k])}</th>`).join("");
+}
+$("head").onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortDir=sortKey===k?-sortDir:-1;sortKey=k;render();};
+$("input").oninput=()=>$("count").textContent=t().count(parseLinks().length);
+$("platform").onchange=()=>$("count").textContent=t().count(parseLinks().length);
+function render(){
+  const x=t();renderHead();
+  const sorted=[...rows].sort((a,b)=>{const f=a[sortKey]??"",s=b[sortKey]??"";return(typeof f==="number"?f-s:String(f).localeCompare(String(s)))*sortDir;});
+  $("body").innerHTML=sorted.map(r=>{
+    const st=r.status==="ok"?x.success:r.status==="unavailable"?(currentLang==="id"?"Tidak tersedia":currentLang==="en"?"Unavailable":"无法获取"):r.status==="error"?x.failed:x.pending;
+    const cls=r.status==="ok"?"ok":r.status==="unavailable"?"warn":r.status==="error"?"err":"";
+    return `<tr><td class="l">${escapeHTML(r.created?r.created.slice(0,10):"-")}</td><td class="l">${escapeHTML(r.author?"@"+r.author:"-")}</td><td class="l link"><a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(r.url)}</a></td><td>${r.status==="ok"?fmt(r.views):"-"}</td><td>${r.status==="ok"?fmt(r.comments):"-"}</td><td>${r.status==="ok"?fmt(r.likes):"-"}</td><td>${r.status==="ok"?fmt(r.shares):"-"}</td><td class="l ${cls}" title="${escapeHTML(r.error||"")}">${escapeHTML(r.status==="error"||r.status==="unavailable"?translateError(r.error):st)}</td></tr>`;
   }).join("");
-
-  const successful = rows.filter(row => row.status === "ok");
-  const failed = rows.filter(row => row.status === "error");
-
-  const sum = key => successful.reduce(
-    (total,row) => total + Number(row[key] || 0),0
-  );
-
-  $("tV").textContent = fmt(sum("views"));
-  $("tL").textContent = fmt(sum("likes"));
-  $("tC").textContent = fmt(sum("comments"));
-  $("tS").textContent = fmt(sum("shares"));
-
-  $("tOk").textContent = successful.length;
-  $("tErr").textContent = failed.length;
-
-  $("csv").disabled = successful.length === 0;
-  $("retry").disabled = running || failed.length === 0;
+  const good=rows.filter(r=>r.status==="ok"),bad=rows.filter(r=>r.status==="error"||r.status==="unavailable");
+  const sum=k=>good.reduce((n,r)=>n+Number(r[k]||0),0);
+  $("tV").textContent=fmt(sum("views"));$("tL").textContent=fmt(sum("likes"));$("tC").textContent=fmt(sum("comments"));$("tS").textContent=fmt(sum("shares"));
+  $("tOk").textContent=good.length;$("tErr").textContent=bad.length;
+  $("csv").disabled=!rows.length;$("retry").disabled=running||!bad.length;
 }
-
-async function checkOne(row) {
-  try {
-    const response = await fetch(API_URL, {
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({
-        url:row.url
-      })
-    });
-
-    let data;
-
-    try {
-      data = await response.json();
-    } catch {
-      throw new Error(t().http);
-    }
-
-    if (!response.ok || !data.ok) {
-      throw new Error(data.error || t().failedRequest);
-    }
-
-    const fields = [
-      "views",
-      "likes",
-      "comments",
-      "shares"
-    ];
-
-    for (const field of fields) {
-      if (!Number.isFinite(Number(data[field]))) {
-        throw new Error(t().incomplete);
-      }
-    }
-
-    Object.assign(row,{
-      url:data.url || row.url,
-      author:data.author || "",
-      created:data.created || "",
-      views:Number(data.views),
-      likes:Number(data.likes),
-      comments:Number(data.comments),
-      shares:Number(data.shares),
-      status:"ok",
-      error:""
-    });
-
-  } catch(error) {
-    Object.assign(row,{
-      status:"error",
-      error:error.message || t().failedRequest
-    });
-  }
+async function checkOne(row){
+  try{
+    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:row.url})});
+    let data;try{data=await res.json();}catch{throw new Error(t().http);}
+    if(data.status==="unavailable"){Object.assign(row,{status:"unavailable",error:data.error||t().unavailable});return;}
+    if(!res.ok||!data.ok)throw new Error(data.error||t().failedRequest);
+    for(const f of ["views","likes","comments","shares"])if(data[f]===undefined||!Number.isFinite(Number(data[f])))throw new Error(t().failedRequest);
+    Object.assign(row,{url:data.url||row.url,author:data.author||"",created:data.created||"",views:Number(data.views),likes:Number(data.likes),comments:Number(data.comments),shares:Number(data.shares),status:"ok",error:""});
+  }catch(e){Object.assign(row,{status:"error",error:e.message||t().failedRequest});}
 }
-
-async function runQueue(list) {
-  if (!list.length || running) return;
-
-  running = true;
-  stopFlag = false;
-
-  $("go").disabled = true;
-  $("stop").disabled = false;
-  $("retry").disabled = true;
-
-  const total = list.length;
-  let next = 0;
-  let done = 0;
-
-  const start = Date.now();
-  let lastRender = 0;
-
-  async function worker() {
-    while (!stopFlag && next < total) {
-      const row = list[next++];
-
-      await checkOne(row);
-      done++;
-
-      $("bar").style.width = `${done/total*100}%`;
-
-      const elapsed = Date.now() - start;
-      const eta = done
-        ? Math.ceil((elapsed/done)*(total-done)/1000)
-        : 0;
-
-      $("status").textContent =
-        t().processing(done,total) +
-        (done < total ? t().remaining(eta) : t().finished);
-
-      if (Date.now() - lastRender > 300) {
-        render();
-        lastRender = Date.now();
-      }
+async function runQueue(list){
+  if(!list.length||running)return;running=true;stopFlag=false;
+  $("go").disabled=true;$("stop").disabled=false;$("retry").disabled=true;
+  const total=list.length;let next=0,done=0,lastRender=0;const start=Date.now();
+  async function worker(){
+    while(!stopFlag&&next<total){
+      const row=list[next++];await checkOne(row);done++;$("bar").style.width=`${done/total*100}%`;
+      const eta=done?Math.ceil(((Date.now()-start)/done)*(total-done)/1000):0;
+      $("status").textContent=t().processing(done,total)+(done<total?t().remaining(eta):t().finished);
+      if(Date.now()-lastRender>300){render();lastRender=Date.now();}
     }
   }
-
-  try {
-    const concurrency = Number($("conc").value);
-
-    await Promise.all(
-      Array.from(
-        {length:Math.min(concurrency,total)},
-        () => worker()
-      )
-    );
-
-  } finally {
-    running = false;
-
-    $("go").disabled = false;
-    $("stop").disabled = true;
-
-    if (stopFlag) {
-      $("status").textContent = t().stopped(done,total);
-    }
-
-    render();
-  }
+  try{const c=Number($("conc").value);await Promise.all(Array.from({length:Math.min(c,total)},()=>worker()));}
+  finally{running=false;$("go").disabled=false;$("stop").disabled=true;if(stopFlag)$("status").textContent=t().stopped(done,total);render();}
 }
-
-$("go").onclick = () => {
-  if (running) return;
-
-  const links = parseLinks();
-
-  if (!links.length) {
-    return alert(t().noLink);
-  }
-
-  if (links.length > MAX_VIDEOS) {
-    return alert(t().tooMany);
-  }
-
-  rows = links.map((url,index) => ({
-    idx:index+1,
-    url,
-    status:"pending"
-  }));
-
-  $("bar").style.width = "0%";
-  $("status").textContent = t().starting;
-
-  render();
-  runQueue(rows);
+$("go").onclick=()=>{
+  if(running)return;const links=parseLinks();
+  if(!links.length)return alert(t().noLink);if(links.length>MAX_VIDEOS)return alert(t().tooMany);
+  rows=links.map((url,i)=>({idx:i+1,url,status:"pending",views:0,likes:0,comments:0,shares:0,author:"",created:"",error:""}));
+  $("bar").style.width="0%";$("status").textContent=t().starting;render();runQueue(rows);
 };
-
-$("stop").onclick = () => {
-  stopFlag = true;
-  $("stop").disabled = true;
+$("stop").onclick=()=>{stopFlag=true;$("stop").disabled=true;};
+$("retry").onclick=()=>{
+  if(running)return;const failed=rows.filter(r=>r.status==="error"||r.status==="unavailable");
+  failed.forEach(r=>{r.status="pending";r.error="";});render();runQueue(failed);
 };
-
-$("retry").onclick = () => {
-  if (running) return;
-
-  const failed = rows.filter(row => row.status === "error");
-
-  failed.forEach(row => {
-    row.status = "pending";
-    row.error = "";
-  });
-
-  render();
-  runQueue(failed);
+$("clear").onclick=()=>{
+  if(running)return;$("input").value="";rows=[];$("count").textContent=t().count(0);$("bar").style.width="0%";$("status").textContent="";render();
 };
-
-$("clear").onclick = () => {
-  if (running) return;
-
-  $("input").value = "";
-  rows = [];
-
-  $("count").textContent = t().count(0);
-  $("bar").style.width = "0%";
-  $("status").textContent = "";
-
-  render();
+$("csv").onclick=()=>{
+  if(!rows.length)return;
+  const x=t(),headers=[x.date,x.username,x.url,x.views,x.comments,x.likes,x.shares,x.status,"Error"];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const lines=[headers.map(q).join(","),...rows.map(r=>[r.created,r.author,r.url,r.status==="ok"?r.views:"",r.status==="ok"?r.comments:"",r.status==="ok"?r.likes:"",r.status==="ok"?r.shares:"",r.status==="ok"?x.success:r.status==="unavailable"?"Unavailable":r.status==="error"?x.failed:x.pending,r.error].map(q).join(","))];
+  const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  const objectURL=URL.createObjectURL(blob),a=document.createElement("a");a.href=objectURL;a.download=x.exportFile;a.click();setTimeout(()=>URL.revokeObjectURL(objectURL),1000);
 };
-
-$("csv").onclick = () => {
-  const successful = rows.filter(row => row.status === "ok");
-
-  if (!successful.length) return;
-
-  const headers = [
-    t().date,
-    t().username,
-    t().url,
-    t().views,
-    t().comments,
-    t().likes,
-    t().shares,
-    t().status
-  ];
-
-  const quote = value =>
-    `"${String(value ?? "").replace(/"/g,'""')}"`;
-
-  const lines = [
-    headers.map(quote).join(","),
-    ...successful.map(row => [
-      row.created,
-      row.author,
-      row.url,
-      row.views,
-      row.comments,
-      row.likes,
-      row.shares,
-      t().success
-    ].map(quote).join(","))
-  ];
-
-  const csv = "\uFEFF" + lines.join("\r\n");
-
-  const blob = new Blob([csv],{
-    type:"text/csv;charset=utf-8;"
-  });
-
-  const objectURL = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = objectURL;
-  link.download = t().exportFile;
-  link.click();
-
-  setTimeout(() => URL.revokeObjectURL(objectURL),1000);
-};
-
 applyLanguage();
 </script>
 </body>
