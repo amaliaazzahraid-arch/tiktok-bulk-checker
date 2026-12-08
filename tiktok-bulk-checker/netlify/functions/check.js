@@ -1,29 +1,68 @@
-const VIDEO_HOSTS = [
-  "www.tiktok.com",
-  "m.tiktok.com",
-  "vm.tiktok.com",
-  "vt.tiktok.com",
-  "tiktok.com"
-];
+const PLATFORM_HOSTS = {
+  tiktok: [
+    "tiktok.com",
+    "www.tiktok.com",
+    "m.tiktok.com",
+    "vm.tiktok.com",
+    "vt.tiktok.com"
+  ],
+  shopee: [
+    "shopee.co.id",
+    "www.shopee.co.id",
+    "sv.shopee.co.id",
+    "id.shp.ee"
+  ],
+  instagram: [
+    "instagram.com",
+    "www.instagram.com"
+  ],
+  facebook: [
+    "facebook.com",
+    "www.facebook.com",
+    "m.facebook.com",
+    "fb.watch"
+  ],
+  threads: [
+    "threads.net",
+    "www.threads.net",
+    "threads.com",
+    "www.threads.com"
+  ]
+};
 
 const jsonResponse = (statusCode, data) => ({
   statusCode,
   headers: {
-    "Content-Type": "application/json",
+    "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store"
   },
   body: JSON.stringify(data)
 });
 
-function validTikTokUrl(value) {
+function parseSupportedUrl(value) {
   try {
     const url = new URL(value);
-    return (
-      url.protocol === "https:" &&
-      VIDEO_HOSTS.includes(url.hostname.toLowerCase())
-    );
+
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      (url.port && url.port !== "443")
+    ) {
+      return null;
+    }
+
+    const hostname = url.hostname.toLowerCase();
+
+    for (const [platform, hosts] of Object.entries(PLATFORM_HOSTS)) {
+      if (hosts.includes(hostname)) {
+        return { url, platform };
+      }
+    }
+
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -36,6 +75,7 @@ function findVideoData(root) {
 
     if (!current || typeof current !== "object") continue;
     if (visited.has(current)) continue;
+
     visited.add(current);
 
     if (Array.isArray(current)) {
@@ -148,7 +188,7 @@ function extractJson(html, marker) {
   return null;
 }
 
-function extractVideo(html) {
+function extractTikTokVideo(html) {
   const markers = [
     "__UNIVERSAL_DATA_FOR_REHYDRATION__",
     "SIGI_STATE"
@@ -165,11 +205,7 @@ function extractVideo(html) {
   return null;
 }
 
-async function checkVideo(inputUrl) {
-  if (!validTikTokUrl(inputUrl)) {
-    throw new Error("Link TikTok tidak valid.");
-  }
-
+async function checkTikTok(inputUrl) {
   const response = await fetch(inputUrl, {
     method: "GET",
     redirect: "follow",
@@ -191,21 +227,20 @@ async function checkVideo(inputUrl) {
   }
 
   const finalUrl = new URL(response.url);
+  const finalHost = finalUrl.hostname.toLowerCase();
 
   if (
-    finalUrl.hostname !== "www.tiktok.com" &&
-    finalUrl.hostname !== "m.tiktok.com"
+    !PLATFORM_HOSTS.tiktok.includes(finalHost)
   ) {
-    throw new Error("Redirect bukan halaman video TikTok.");
+    throw new Error("Redirect bukan halaman TikTok.");
   }
 
   const html = await response.text();
-
-  const video = extractVideo(html);
+  const video = extractTikTokVideo(html);
 
   if (!video) {
     throw new Error(
-      "Statistik tidak ditemukan. TikTok mungkin membatasi akses atau mengubah struktur halaman."
+      "Statistik TikTok tidak ditemukan. Platform mungkin membatasi akses atau mengubah struktur halaman."
     );
   }
 
@@ -217,11 +252,12 @@ async function checkVideo(inputUrl) {
       video.shares
     ].every(Number.isFinite)
   ) {
-    throw new Error("Data statistik tidak valid.");
+    throw new Error("Data statistik TikTok tidak valid.");
   }
 
   return {
     ok: true,
+    platform: "TikTok",
     url: finalUrl.href,
     author: video.author,
     created: video.created
@@ -231,7 +267,54 @@ async function checkVideo(inputUrl) {
     likes: video.likes,
     comments: video.comments,
     shares: video.shares,
-    status: "ok"
+    status: "ok",
+    message: "Statistik berhasil diambil."
+  };
+}
+
+async function checkVideo(inputUrl) {
+  const detected = parseSupportedUrl(inputUrl);
+
+  if (!detected) {
+    return {
+      ok: false,
+      platform: "unknown",
+      url: inputUrl,
+      status: "error",
+      error: "URL tidak valid atau platform belum didukung."
+    };
+  }
+
+  const { platform } = detected;
+
+  if (platform === "tiktok") {
+    try {
+      return await checkTikTok(detected.url.href);
+    } catch (error) {
+      return {
+        ok: false,
+        platform: "TikTok",
+        url: detected.url.href,
+        status: "error",
+        error: error.message || "Gagal mengambil data TikTok."
+      };
+    }
+  }
+
+  const platformNames = {
+    shopee: "Shopee Video",
+    instagram: "Instagram",
+    facebook: "Facebook",
+    threads: "Threads"
+  };
+
+  return {
+    ok: false,
+    platform: platformNames[platform],
+    url: detected.url.href,
+    status: "unavailable",
+    error:
+      `Link ${platformNames[platform]} berhasil dikenali, tetapi jumlah views belum dapat diambil melalui akses publik tanpa login atau otorisasi.`
   };
 }
 
@@ -239,6 +322,7 @@ exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return jsonResponse(405, {
       ok: false,
+      status: "error",
       error: "Method tidak diizinkan."
     });
   }
@@ -247,10 +331,15 @@ exports.handler = async (event) => {
     const body = JSON.parse(event.body || "{}");
     const url = body.url;
 
-    if (typeof url !== "string" || !url.trim()) {
+    if (
+      typeof url !== "string" ||
+      !url.trim() ||
+      url.length > 2048
+    ) {
       return jsonResponse(400, {
         ok: false,
-        error: "Masukkan link TikTok."
+        status: "error",
+        error: "Masukkan URL yang valid."
       });
     }
 
@@ -259,10 +348,10 @@ exports.handler = async (event) => {
     return jsonResponse(200, result);
 
   } catch (error) {
-    return jsonResponse(200, {
+    return jsonResponse(400, {
       ok: false,
-      error: error.message || "Gagal mengambil data video.",
-      status: "error"
+      status: "error",
+      error: error.message || "Terjadi kesalahan."
     });
   }
 };
