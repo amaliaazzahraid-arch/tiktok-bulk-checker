@@ -100,7 +100,7 @@ let currentLang=localStorage.getItem("tiktok_checker_language")||"id";
 if(!translations[currentLang])currentLang="id";
 let rows=[],running=false,stopFlag=false,sortKey="idx",sortDir=1;
 const t=()=>translations[currentLang];
-const fmt=n=>Number(n||0).toLocaleString(currentLang==="zh"?"zh-CN":currentLang==="en"?"en-US":"id-ID");
+const fmt=n=>n==null?"-":Number(n).toLocaleString(currentLang==="zh"?"zh-CN":currentLang==="en"?"en-US":"id-ID");
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function detectPlatform(value){
   try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password)return null;
@@ -157,8 +157,8 @@ async function checkOne(row){
     let data;try{data=await res.json();}catch{throw new Error(t().http);}
     if(data.status==="unavailable"){Object.assign(row,{status:"unavailable",error:data.error||t().unavailable});return;}
     if(!res.ok||!data.ok)throw new Error(data.error||t().failedRequest);
-    for(const f of ["views","likes","comments","shares"])if(data[f]===undefined||!Number.isFinite(Number(data[f])))throw new Error(t().failedRequest);
-    Object.assign(row,{url:data.url||row.url,author:data.author||"",created:data.created||"",views:Number(data.views),likes:Number(data.likes),comments:Number(data.comments),shares:Number(data.shares),status:"ok",error:""});
+    if(data.views===undefined||!Number.isFinite(Number(data.views)))throw new Error(t().failedRequest);
+    Object.assign(row,{url:data.url||row.url,author:data.author||"",created:data.created||"",views:Number(data.views),likes:data.likes==null?null:Number(data.likes),comments:data.comments==null?null:Number(data.comments),shares:data.shares==null?null:Number(data.shares),status:"ok",error:""});
   }catch(e){Object.assign(row,{status:"error",error:e.message||t().failedRequest});}
 }
 async function runQueue(list){
