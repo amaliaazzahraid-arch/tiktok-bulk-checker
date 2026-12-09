@@ -83,7 +83,7 @@ a{color:var(--acc);text-decoration:none}.err{color:#ff7b8f}.ok{color:#5ee6a0}.wa
   </div>
 </div>
 <script>
-const $=id=>document.getElementById(id),API_URL="/.netlify/functions/check",MAX_VIDEOS=100;
+const $=id=>document.getElementById(id),API_URL="/.netlify/functions/check",MAX_VIDEOS=10000,BATCH_SIZE=1000;
 const HOSTS={
 "TikTok":["tiktok.com","www.tiktok.com","m.tiktok.com","vm.tiktok.com","vt.tiktok.com"],
 "Shopee Video":["shopee.co.id","www.shopee.co.id","sv.shopee.co.id","id.shp.ee"],
@@ -92,9 +92,9 @@ const HOSTS={
 "Threads":["threads.net","www.threads.net","threads.com","www.threads.com"]
 };
 const translations={
-id:{subtitle:"Periksa banyak video dari satu platform sekaligus. Tempel link satu per baris.",placeholder:"Tempel link video di sini, satu link per baris...",platform:"Pilih platform:",go:"Periksa Video",stop:"Berhenti",clear:"Bersihkan",speed:"Kecepatan paralel:",count:n=>`${n} link valid`,limit:"Maksimal 100 link per pemeriksaan. Pilih satu platform untuk setiap proses.",views:"Total Tayangan",likes:"Total Suka",comments:"Total Komentar",shares:"Total Dibagikan",result:"Berhasil / Gagal",export:"Ekspor Excel / CSV",retry:"Ulangi yang Gagal",sort:"Klik judul kolom untuk mengurutkan.",date:"Tanggal Posting",username:"Username",url:"Link Video",status:"Status",success:"Berhasil",failed:"Gagal",pending:"Menunggu",noLink:"Tidak ada link valid untuk platform yang dipilih.",tooMany:"Maksimal 100 link per pemeriksaan.",starting:"Memulai pemeriksaan...",processing:(d,t)=>`Diproses ${d}/${t}`,remaining:s=>` · sisa sekitar ${s} detik`,finished:" · selesai",stopped:(d,t)=>`Dihentikan. ${d}/${t} selesai.`,invalid:"Link tidak valid atau platform tidak cocok.",unavailable:"Views belum tersedia melalui akses publik.",failedRequest:"Gagal mengambil data video.",http:"Server mengembalikan kesalahan.",exportFile:"social-media-views.csv"},
-en:{subtitle:"Check multiple videos from one platform at a time. Paste one link per line.",placeholder:"Paste video links here, one link per line...",platform:"Select platform:",go:"Check Videos",stop:"Stop",clear:"Clear",speed:"Parallel speed:",count:n=>`${n} valid links`,limit:"Maximum 100 links per check. Select one platform for each run.",views:"Total Views",likes:"Total Likes",comments:"Total Comments",shares:"Total Shares",result:"Success / Failed",export:"Export Excel / CSV",retry:"Retry Failed",sort:"Click a column heading to sort.",date:"Post Date",username:"Username",url:"Video Link",status:"Status",success:"Success",failed:"Failed",pending:"Pending",noLink:"No valid links for the selected platform.",tooMany:"Maximum 100 links per check.",starting:"Starting check...",processing:(d,t)=>`Processing ${d}/${t}`,remaining:s=>` · approximately ${s} seconds remaining`,finished:" · completed",stopped:(d,t)=>`Stopped. ${d}/${t} completed.`,invalid:"Invalid link or platform mismatch.",unavailable:"Views are unavailable through public access.",failedRequest:"Failed to retrieve video data.",http:"Server returned an error.",exportFile:"social-media-views.csv"},
-zh:{subtitle:"每次检查一个平台的多个视频链接。每行粘贴一个链接。",placeholder:"在这里粘贴视频链接，每行一个...",platform:"选择平台：",go:"开始检查",stop:"停止",clear:"清空",speed:"并行速度：",count:n=>`${n} 个有效链接`,limit:"每次最多检查 100 个链接。每次请选择一个平台。",views:"总播放量",likes:"总点赞数",comments:"总评论数",shares:"总分享数",result:"成功 / 失败",export:"导出 Excel / CSV",retry:"重新检查失败项",sort:"点击表头可以排序。",date:"发布时间",username:"用户名",url:"视频链接",status:"状态",success:"成功",failed:"失败",pending:"等待中",noLink:"所选平台没有有效链接。",tooMany:"每次最多检查 100 个链接。",starting:"正在开始检查...",processing:(d,t)=>`正在处理 ${d}/${t}`,remaining:s=>` · 预计还需 ${s} 秒`,finished:" · 已完成",stopped:(d,t)=>`已停止。已完成 ${d}/${t}。`,invalid:"链接无效或与所选平台不匹配。",unavailable:"无法通过公开访问获取播放量。",failedRequest:"无法获取视频数据。",http:"服务器返回错误。",exportFile:"social-media-views.csv"}
+id:{subtitle:"Periksa banyak video dari satu platform sekaligus. Tempel link satu per baris.",placeholder:"Tempel link video di sini, satu link per baris...",platform:"Pilih platform:",go:"Periksa Video",stop:"Berhenti",clear:"Bersihkan",speed:"Kecepatan paralel:",count:n=>`${n} link valid`,limit:"Maksimal 10.000 link per pemeriksaan, diproses dalam kelompok 1.000 link. Pilih satu platform untuk setiap proses.",views:"Total Tayangan",likes:"Total Suka",comments:"Total Komentar",shares:"Total Dibagikan",result:"Berhasil / Gagal",export:"Ekspor Excel / CSV",retry:"Ulangi yang Gagal",sort:"Klik judul kolom untuk mengurutkan.",date:"Tanggal Posting",username:"Username",url:"Link Video",status:"Status",success:"Berhasil",failed:"Gagal",pending:"Menunggu",noLink:"Tidak ada link valid untuk platform yang dipilih.",tooMany:"Maksimal 10.000 link per pemeriksaan.",starting:"Memulai pemeriksaan...",processing:(d,t)=>`Diproses ${d}/${t}`,remaining:s=>` · sisa sekitar ${s} detik`,finished:" · selesai",stopped:(d,t)=>`Dihentikan. ${d}/${t} selesai.`,invalid:"Link tidak valid atau platform tidak cocok.",unavailable:"Views belum tersedia melalui akses publik.",failedRequest:"Gagal mengambil data video.",http:"Server mengembalikan kesalahan.",exportFile:"social-media-views.csv"},
+en:{subtitle:"Check multiple videos from one platform at a time. Paste one link per line.",placeholder:"Paste video links here, one link per line...",platform:"Select platform:",go:"Check Videos",stop:"Stop",clear:"Clear",speed:"Parallel speed:",count:n=>`${n} valid links`,limit:"Maximum 10,000 links per check, processed in batches of 1,000. Select one platform for each run.",views:"Total Views",likes:"Total Likes",comments:"Total Comments",shares:"Total Shares",result:"Success / Failed",export:"Export Excel / CSV",retry:"Retry Failed",sort:"Click a column heading to sort.",date:"Post Date",username:"Username",url:"Video Link",status:"Status",success:"Success",failed:"Failed",pending:"Pending",noLink:"No valid links for the selected platform.",tooMany:"Maximum 10,000 links per check.",starting:"Starting check...",processing:(d,t)=>`Processing ${d}/${t}`,remaining:s=>` · approximately ${s} seconds remaining`,finished:" · completed",stopped:(d,t)=>`Stopped. ${d}/${t} completed.`,invalid:"Invalid link or platform mismatch.",unavailable:"Views are unavailable through public access.",failedRequest:"Failed to retrieve video data.",http:"Server returned an error.",exportFile:"social-media-views.csv"},
+zh:{subtitle:"每次检查一个平台的多个视频链接。每行粘贴一个链接。",placeholder:"在这里粘贴视频链接，每行一个...",platform:"选择平台：",go:"开始检查",stop:"停止",clear:"清空",speed:"并行速度：",count:n=>`${n} 个有效链接`,limit:"每次最多检查 10,000 个链接，每组处理 1,000 个。每次请选择一个平台。",views:"总播放量",likes:"总点赞数",comments:"总评论数",shares:"总分享数",result:"成功 / 失败",export:"导出 Excel / CSV",retry:"重新检查失败项",sort:"点击表头可以排序。",date:"发布时间",username:"用户名",url:"视频链接",status:"状态",success:"成功",failed:"失败",pending:"等待中",noLink:"所选平台没有有效链接。",tooMany:"每次最多检查 10,000 个链接。",starting:"正在开始检查...",processing:(d,t)=>`正在处理 ${d}/${t}`,remaining:s=>` · 预计还需 ${s} 秒`,finished:" · 已完成",stopped:(d,t)=>`已停止。已完成 ${d}/${t}。`,invalid:"链接无效或与所选平台不匹配。",unavailable:"无法通过公开访问获取播放量。",failedRequest:"无法获取视频数据。",http:"服务器返回错误。",exportFile:"social-media-views.csv"}
 };
 let currentLang=localStorage.getItem("tiktok_checker_language")||"id";
 if(!translations[currentLang])currentLang="id";
@@ -162,19 +162,48 @@ async function checkOne(row){
   }catch(e){Object.assign(row,{status:"error",error:e.message||t().failedRequest});}
 }
 async function runQueue(list){
-  if(!list.length||running)return;running=true;stopFlag=false;
+  if(!list.length||running)return;
+  running=true;stopFlag=false;
   $("go").disabled=true;$("stop").disabled=false;$("retry").disabled=true;
-  const total=list.length;let next=0,done=0,lastRender=0;const start=Date.now();
-  async function worker(){
-    while(!stopFlag&&next<total){
-      const row=list[next++];await checkOne(row);done++;$("bar").style.width=`${done/total*100}%`;
-      const eta=done?Math.ceil(((Date.now()-start)/done)*(total-done)/1000):0;
-      $("status").textContent=t().processing(done,total)+(done<total?t().remaining(eta):t().finished);
-      if(Date.now()-lastRender>300){render();lastRender=Date.now();}
+  const total=list.length,totalBatches=Math.ceil(total/BATCH_SIZE);
+  let done=0,lastRender=0;
+  const start=Date.now();
+
+  async function processBatch(batch,batchNumber){
+    let next=0,batchDone=0;
+    async function worker(){
+      while(!stopFlag&&next<batch.length){
+        const row=batch[next++];
+        await checkOne(row);
+        done++;batchDone++;
+        $("bar").style.width=`${done/total*100}%`;
+        const eta=done?Math.ceil(((Date.now()-start)/done)*(total-done)/1000):0;
+        $("status").textContent=
+          `Batch ${batchNumber}/${totalBatches} · `+
+          t().processing(done,total)+
+          (done<total?t().remaining(eta):t().finished);
+        if(Date.now()-lastRender>1000||batchDone===batch.length){
+          render();lastRender=Date.now();
+        }
+      }
     }
+    const c=Number($("conc").value);
+    await Promise.all(Array.from({length:Math.min(c,batch.length)},()=>worker()));
   }
-  try{const c=Number($("conc").value);await Promise.all(Array.from({length:Math.min(c,total)},()=>worker()));}
-  finally{running=false;$("go").disabled=false;$("stop").disabled=true;if(stopFlag)$("status").textContent=t().stopped(done,total);render();}
+
+  try{
+    for(let offset=0,batchNumber=1;offset<total&&!stopFlag;offset+=BATCH_SIZE,batchNumber++){
+      const batch=list.slice(offset,offset+BATCH_SIZE);
+      $("status").textContent=`Batch ${batchNumber}/${totalBatches} · ${t().starting}`;
+      await processBatch(batch,batchNumber);
+      render();
+    }
+  }finally{
+    running=false;$("go").disabled=false;$("stop").disabled=true;
+    if(stopFlag)$("status").textContent=t().stopped(done,total);
+    else if(done===total)$("status").textContent=`${t().processing(done,total)}${t().finished}`;
+    render();
+  }
 }
 $("go").onclick=()=>{
   if(running)return;const links=parseLinks();
