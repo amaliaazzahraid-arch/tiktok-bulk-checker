@@ -6,7 +6,7 @@ function jsonResponse(statusCode, data) {
   return {
     statusCode,
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Allow-Methods": "POST, OPTIONS"
@@ -16,30 +16,96 @@ function jsonResponse(statusCode, data) {
 }
 
 function extractVideoId(url) {
-  const patterns = [
-    /\/video\/(\d+)/,
-    /\/v\/(\d+)/,
-    /\/embed\/v2\/(\d+)/
-  ];
+  const match = url.match(/\/(?:video|photo)\/(\d+)/);
+  return match ? match[1] : null;
+}
 
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
+function getStats(item) {
+  const stats = item.statsV2 || item.stats || {};
+
+  return {
+    views: Number(
+      stats.playCount ??
+      stats.play_count ??
+      stats.viewCount ??
+      0
+    ),
+    likes: Number(
+      stats.diggCount ??
+      stats.digg_count ??
+      stats.likeCount ??
+      0
+    ),
+    comments: Number(
+      stats.commentCount ??
+      stats.comment_count ??
+      0
+    ),
+    shares: Number(
+      stats.shareCount ??
+      stats.share_count ??
+      0
+    )
+  };
+}
+
+function extractItem(html, videoId) {
+  // METODE 1: UNIVERSAL DATA
+  const universalMatch = html.match(
+    /<script[^>]*id=["']__UNIVERSAL_DATA_FOR_REHYDRATION__["'][^>]*>([\s\S]*?)<\/script>/i
+  );
+
+  if (universalMatch) {
+    try {
+      const data = JSON.parse(universalMatch[1]);
+
+      const item =
+        data?.__DEFAULT_SCOPE__?.["webapp.video-detail"]
+          ?.itemInfo?.itemStruct;
+
+      if (item && String(item.id) === videoId) {
+        return item;
+      }
+    } catch (error) {
+      // Lanjut ke metode berikutnya
+    }
+  }
+
+  // METODE 2: SIGI STATE
+  const sigiMatch = html.match(
+    /<script[^>]*id=["']SIGI_STATE["'][^>]*>([\s\S]*?)<\/script>/i
+  );
+
+  if (sigiMatch) {
+    try {
+      const data = JSON.parse(sigiMatch[1]);
+      const item =
+        data?.ItemModule?.[videoId];
+
+      if (item && String(item.id) === videoId) {
+        return item;
+      }
+    } catch (error) {
+      // Lanjut ke metode berikutnya
+    }
   }
 
   return null;
 }
 
-async function resolveTikTokUrl(url) {
+async function resolveUrl(url) {
   const response = await fetch(url, {
+    redirect: "follow",
     headers: {
       "User-Agent": USER_AGENT
     },
-    redirect: "follow"
+    signal: AbortSignal.timeout(15000)
   });
 
   if (!response.ok) {
-    throw new Error("Gagal membuka link TikTok.");
+    throw new Error(
+      `Gagal membuka link: HTTP ${response.status}`
+    );
   }
 
   return response.url;
@@ -47,69 +113,51 @@ async function resolveTikTokUrl(url) {
 
 async function checkTikTok(url) {
   try {
-    let finalUrl = url;
-
-    if (
-      url.includes("vm.tiktok.com") ||
-      url.includes("vt.tiktok.com")
-    ) {
-      finalUrl = await resolveTikTokUrl(url);
-    }
-
+    const finalUrl = await resolveUrl(url);
     const videoId = extractVideoId(finalUrl);
 
     if (!videoId) {
-      throw new Error("ID video TikTok tidak ditemukan.");
+      throw new Error(
+        "ID video tidak ditemukan. Pastikan link merupakan link video TikTok."
+      );
     }
 
-    const response = await fetch(
-      `https://www.tiktok.com/api/item/detail/?itemId=${videoId}`,
-      {
-        headers: {
-          "User-Agent": USER_AGENT,
-          "Referer": "https://www.tiktok.com/",
-          "Accept": "application/json, text/plain, */*",
-          "Cookie": "ttwid="
-        }
-      }
-    );
+    const response = await fetch(finalUrl, {
+      method: "GET",
+      redirect: "follow",
+      headers: {
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Referer": "https://www.tiktok.com/"
+      },
+      signal: AbortSignal.timeout(20000)
+    });
 
     if (!response.ok) {
       throw new Error(
-        `TikTok API merespons HTTP ${response.status}.`
+        `TikTok menolak request: HTTP ${response.status}`
       );
     }
 
-    const data = await response.json();
+    const html = await response.text();
 
-    const item =
-      data?.itemInfo?.itemStruct ||
-      data?.itemInfo?.item ||
-      null;
+    if (
+      html.includes("captcha") ||
+      html.includes("verify")
+    ) {
+      // Tetap periksa data dahulu sebelum menyimpulkan diblokir.
+    }
+
+    const item = extractItem(html, videoId);
 
     if (!item) {
       throw new Error(
-        "Data video tidak tersedia. TikTok mungkin membatasi akses."
+        "Data statistik tidak ditemukan. TikTok mungkin membatasi akses server atau mengubah struktur halaman."
       );
     }
 
-    const stats = item.stats || item.statsV2 || {};
-
-    const views = Number(
-      stats.playCount || stats.play_count || 0
-    );
-
-    const likes = Number(
-      stats.diggCount || stats.digg_count || 0
-    );
-
-    const comments = Number(
-      stats.commentCount || stats.comment_count || 0
-    );
-
-    const shares = Number(
-      stats.shareCount || stats.share_count || 0
-    );
+    const stats = getStats(item);
 
     return {
       ok: true,
@@ -118,10 +166,10 @@ async function checkTikTok(url) {
       videoId,
       title: item.desc || "",
       author: item.author?.uniqueId || "",
-      views,
-      likes,
-      comments,
-      shares
+      views: stats.views,
+      likes: stats.likes,
+      comments: stats.comments,
+      shares: stats.shares
     };
 
   } catch (error) {
@@ -133,31 +181,42 @@ async function checkTikTok(url) {
       likes: 0,
       comments: 0,
       shares: 0,
-      error: error.message
+      error: error.message || "Gagal mengambil data TikTok."
     };
   }
 }
 
 async function checkVideo(url) {
-  if (!/^https?:\/\//i.test(url)) {
+  try {
+    const parsed = new URL(url);
+
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      throw new Error("Protokol URL tidak valid.");
+    }
+
+    const hostname = parsed.hostname.toLowerCase();
+
+    const isTikTok =
+      hostname === "tiktok.com" ||
+      hostname.endsWith(".tiktok.com");
+
+    if (isTikTok) {
+      return await checkTikTok(url);
+    }
+
     return {
       ok: false,
       url,
-      error: "Format URL tidak valid."
+      error: "Platform belum didukung oleh scraper ini."
+    };
+
+  } catch (error) {
+    return {
+      ok: false,
+      url,
+      error: error.message
     };
   }
-
-  if (
-    url.includes("tiktok.com")
-  ) {
-    return checkTikTok(url);
-  }
-
-  return {
-    ok: false,
-    url,
-    error: "Platform belum didukung."
-  };
 }
 
 exports.handler = async event => {
@@ -206,6 +265,7 @@ exports.handler = async event => {
 
       const results = [];
 
+      // 3 LINK SEKALIGUS
       for (let i = 0; i < urls.length; i += 3) {
         const batch = urls.slice(i, i + 3);
 
@@ -220,7 +280,8 @@ exports.handler = async event => {
 
       const sum = key =>
         successful.reduce(
-          (total, item) => total + (Number(item[key]) || 0),
+          (total, item) =>
+            total + (Number(item[key]) || 0),
           0
         );
 
